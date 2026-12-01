@@ -2,7 +2,8 @@
 
 ## 1.2.3 under development
 
-- no changes in this release.
+- Bug #82: Fix `IpHelper::isIpv4()`, `isIpv6()`, `isIp()` and `getIpVersion()` accepting an address followed by a trailing
+  newline (@iefken)
 
 ## 1.2.2 November 22, 2026
 

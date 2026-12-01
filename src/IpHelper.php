@@ -57,19 +57,27 @@ final class IpHelper
      */
     public const IP_REGEXP = '/^' . self::IP_PATTERN . '$/';
 
+    /**
+     * The regexps above with the `D` modifier, used by the validation methods. Without it, PHP's `$` also matches
+     * before a final newline, so `"1.2.3.4\n"` would pass. The public constants stay JavaScript compatible (no `D`).
+     */
+    private const IPV4_REGEXP_STRICT = self::IPV4_REGEXP . 'D';
+    private const IPV6_REGEXP_STRICT = self::IPV6_REGEXP . 'D';
+    private const IP_REGEXP_STRICT = self::IP_REGEXP . 'D';
+
     public static function isIpv4(string $value): bool
     {
-        return preg_match(self::IPV4_REGEXP, $value) === 1;
+        return preg_match(self::IPV4_REGEXP_STRICT, $value) === 1;
     }
 
     public static function isIpv6(string $value): bool
     {
-        return preg_match(self::IPV6_REGEXP, $value) === 1;
+        return preg_match(self::IPV6_REGEXP_STRICT, $value) === 1;
     }
 
     public static function isIp(string $value): bool
     {
-        return preg_match(self::IP_REGEXP, $value) === 1;
+        return preg_match(self::IP_REGEXP_STRICT, $value) === 1;
     }
 
     /**
@@ -97,7 +105,7 @@ final class IpHelper
         if ($rawIp !== false) {
             return strlen($rawIp) === self::IPV4_ADDRESS_LENGTH >> 3 ? self::IPV4 : self::IPV6;
         }
-        if ($preIpVersion === self::IPV6 && preg_match(self::IPV6_REGEXP, $ip) === 1) {
+        if ($preIpVersion === self::IPV6 && preg_match(self::IPV6_REGEXP_STRICT, $ip) === 1) {
             return self::IPV6;
         }
         throw new InvalidArgumentException("Unrecognized address $ip.", 12);

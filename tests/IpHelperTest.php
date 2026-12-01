@@ -17,6 +17,7 @@ final class IpHelperTest extends TestCase
             'invalid, small length' => ['1.1.1', false],
             'invalid, letters' => ['not.an.ip', false],
             'invalid, IPv6' => ['2008:fa::1', false],
+            'invalid, trailing newline' => ["192.168.10.11\n", false],
         ];
     }
 
@@ -35,6 +36,7 @@ final class IpHelperTest extends TestCase
             'invalid' => ['2008:fz::0', false],
             'invalid, subnet' => ['2008:fa::0:1/64', false],
             'invalid, IPv4' => ['192.168.10.11', false],
+            'invalid, trailing newline' => ["2008:fa::1\n", false],
         ];
     }
 
@@ -53,6 +55,8 @@ final class IpHelperTest extends TestCase
             'valid, IPv6' => ['2008:fa::1', true],
             'invalid, IPv4' => ['1.1.1', false],
             'invalidm IPv6' => ['2008:fz::0', false],
+            'invalid, IPv4, trailing newline' => ["192.168.10.11\n", false],
+            'invalid, IPv6, trailing newline' => ["2008:fa::1\n", false],
         ];
     }
 
@@ -102,6 +106,8 @@ final class IpHelperTest extends TestCase
             'ipv6MappedIpv4Validation' => ['::ffff:192.168.0.2', true, IpHelper::IPV6],
             'ipv6Full' => ['fa01:0000:0000:0000:0000:0000:0000:0001', false, IpHelper::IPV6],
             'ipv6FullValidation' => ['fa01:0000:0000:0000:0000:0000:0000:0001', true, IpHelper::IPV6],
+            'ipv4TrailingNewlineValidation' => ["192.168.0.1\n", true, null, InvalidArgumentException::class],
+            'ipv6TrailingNewlineValidation' => ["fb01::1\n", true, null, InvalidArgumentException::class],
         ];
     }
 
