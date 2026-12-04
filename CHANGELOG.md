@@ -1,5 +1,9 @@
 # Yii Network Utilities Change Log
 
+## 1.2.4 under development
+
+- no changes in this release.
+
 ## 1.2.3 December 04, 2026
 
 - New #82: Add `PCRE_IPV4_REGEXP`, `PCRE_IPV6_REGEXP` and `PCRE_IP_REGEXP` constants for PHP and `ECMA_IPV4_REGEXP`,
