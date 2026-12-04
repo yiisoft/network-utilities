@@ -2,7 +2,11 @@
 
 ## 1.2.3 under development
 
-- no changes in this release.
+- Bug #82: Fix `IpHelper::isIpv4()`, `isIpv6()`, `isIp()`, `getIpVersion()` and `getCidrBits()` accepting an address
+  followed by a trailing newline (@iefken)
+- New #82: Add `PCRE_IPV4_REGEXP`, `PCRE_IPV6_REGEXP` and `PCRE_IP_REGEXP` constants for PHP and `ECMA_IPV4_REGEXP`,
+  `ECMA_IPV6_REGEXP` and `ECMA_IP_REGEXP` constants for JavaScript to `IpHelper` (@iefken)
+- Chg #82: Deprecate `IpHelper::IPV4_REGEXP`, `IPV6_REGEXP` and `IP_REGEXP` constants (@iefken)
 
 ## 1.2.2 November 22, 2026
 

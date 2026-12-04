@@ -27,18 +27,44 @@ final class IpHelper
      */
     public const IPV4_PATTERN = '((2(5[0-5]|[0-4]\d)|1\d{2}|[1-9]?\d)\.){3}(2(5[0-5]|[0-4]\d)|1\d{2}|[1-9]?\d)';
     /**
-     * IPv6 address regexp. This regexp is PHP and Javascript compatible.
+     * IPv4 address regexp.
+     *
+     * @deprecated Use {@see PCRE_IPV4_REGEXP} for PHP or {@see ECMA_IPV4_REGEXP} for JavaScript instead.
+     * It will be removed in the next major version.
      */
     public const IPV4_REGEXP = '/^' . self::IPV4_PATTERN . '$/';
+    /**
+     * IPv4 address regexp for PHP `preg_*()` functions. The `D` modifier makes `$` match only at the very end
+     * of the string, so a value followed by a newline does not match.
+     */
+    public const PCRE_IPV4_REGEXP = '/^' . self::IPV4_PATTERN . '$/D';
+    /**
+     * IPv4 address regexp for JavaScript. Do not use it with PHP `preg_*()` functions: without the `D`
+     * modifier `$` also matches before a final newline there. Use {@see PCRE_IPV4_REGEXP} instead.
+     */
+    public const ECMA_IPV4_REGEXP = '/^' . self::IPV4_PATTERN . '$/';
     /**
      * IPv6 address pattern. This pattern is PHP and Javascript compatible.
      * Allows to define your own IP regexp e.g. `'/^'.IpHelper::IPV6_PATTERN.'/(\d+)$/'`.
      */
     public const IPV6_PATTERN = '(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:' . self::IPV4_PATTERN . ')';
     /**
-     * IPv6 address regexp. This regexp is PHP and JavaScript compatible.
+     * IPv6 address regexp.
+     *
+     * @deprecated Use {@see PCRE_IPV6_REGEXP} for PHP or {@see ECMA_IPV6_REGEXP} for JavaScript instead.
+     * It will be removed in the next major version.
      */
     public const IPV6_REGEXP = '/^' . self::IPV6_PATTERN . '$/';
+    /**
+     * IPv6 address regexp for PHP `preg_*()` functions. The `D` modifier makes `$` match only at the very end
+     * of the string, so a value followed by a newline does not match.
+     */
+    public const PCRE_IPV6_REGEXP = '/^' . self::IPV6_PATTERN . '$/D';
+    /**
+     * IPv6 address regexp for JavaScript. Do not use it with PHP `preg_*()` functions: without the `D`
+     * modifier `$` also matches before a final newline there. Use {@see PCRE_IPV6_REGEXP} instead.
+     */
+    public const ECMA_IPV6_REGEXP = '/^' . self::IPV6_PATTERN . '$/';
     /**
      * The length of IPv6 address in bits.
      */
@@ -53,23 +79,36 @@ final class IpHelper
      */
     public const IP_PATTERN = '((' . self::IPV4_PATTERN . ')|(' . self::IPV6_PATTERN . '))';
     /**
-     * IP address regexp (for both IPv4 and IPv6 versions). This regexp is PHP and JavaScript compatible.
+     * IP address (IPv4 or IPv6) regexp.
+     *
+     * @deprecated Use {@see PCRE_IP_REGEXP} for PHP or {@see ECMA_IP_REGEXP} for JavaScript instead.
+     * It will be removed in the next major version.
      */
     public const IP_REGEXP = '/^' . self::IP_PATTERN . '$/';
+    /**
+     * IP address (IPv4 or IPv6) regexp for PHP `preg_*()` functions. The `D` modifier makes `$` match only at the
+     * very end of the string, so a value followed by a newline does not match.
+     */
+    public const PCRE_IP_REGEXP = '/^' . self::IP_PATTERN . '$/D';
+    /**
+     * IP address (IPv4 or IPv6) regexp for JavaScript. Do not use it with PHP `preg_*()` functions: without the `D`
+     * modifier `$` also matches before a final newline there. Use {@see PCRE_IP_REGEXP} instead.
+     */
+    public const ECMA_IP_REGEXP = '/^' . self::IP_PATTERN . '$/';
 
     public static function isIpv4(string $value): bool
     {
-        return preg_match(self::IPV4_REGEXP, $value) === 1;
+        return preg_match(self::PCRE_IPV4_REGEXP, $value) === 1;
     }
 
     public static function isIpv6(string $value): bool
     {
-        return preg_match(self::IPV6_REGEXP, $value) === 1;
+        return preg_match(self::PCRE_IPV6_REGEXP, $value) === 1;
     }
 
     public static function isIp(string $value): bool
     {
-        return preg_match(self::IP_REGEXP, $value) === 1;
+        return preg_match(self::PCRE_IP_REGEXP, $value) === 1;
     }
 
     /**
@@ -97,7 +136,7 @@ final class IpHelper
         if ($rawIp !== false) {
             return strlen($rawIp) === self::IPV4_ADDRESS_LENGTH >> 3 ? self::IPV4 : self::IPV6;
         }
-        if ($preIpVersion === self::IPV6 && preg_match(self::IPV6_REGEXP, $ip) === 1) {
+        if ($preIpVersion === self::IPV6 && preg_match(self::PCRE_IPV6_REGEXP, $ip) === 1) {
             return self::IPV6;
         }
         throw new InvalidArgumentException("Unrecognized address $ip.", 12);
@@ -226,7 +265,7 @@ final class IpHelper
      */
     public static function getCidrBits(string $ip): int
     {
-        if (preg_match('/^(?<ip>.{2,}?)(?:\/(?<bits>-?\d+))?$/', $ip, $matches) !== 1) {
+        if (preg_match('/^(?<ip>.{2,}?)(?:\/(?<bits>-?\d+))?$/D', $ip, $matches) !== 1) {
             throw new InvalidArgumentException("Unrecognized address $ip.", 1);
         }
         $ipVersion = self::getIpVersion($matches['ip']);

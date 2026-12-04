@@ -17,6 +17,7 @@ final class IpHelperTest extends TestCase
             'invalid, small length' => ['1.1.1', false],
             'invalid, letters' => ['not.an.ip', false],
             'invalid, IPv6' => ['2008:fa::1', false],
+            'invalid, trailing newline' => ["192.168.10.11\n", false],
         ];
     }
 
@@ -35,6 +36,7 @@ final class IpHelperTest extends TestCase
             'invalid' => ['2008:fz::0', false],
             'invalid, subnet' => ['2008:fa::0:1/64', false],
             'invalid, IPv4' => ['192.168.10.11', false],
+            'invalid, trailing newline' => ["2008:fa::1\n", false],
         ];
     }
 
@@ -53,6 +55,8 @@ final class IpHelperTest extends TestCase
             'valid, IPv6' => ['2008:fa::1', true],
             'invalid, IPv4' => ['1.1.1', false],
             'invalidm IPv6' => ['2008:fz::0', false],
+            'invalid, IPv4, trailing newline' => ["192.168.10.11\n", false],
+            'invalid, IPv6, trailing newline' => ["2008:fa::1\n", false],
         ];
     }
 
@@ -102,6 +106,8 @@ final class IpHelperTest extends TestCase
             'ipv6MappedIpv4Validation' => ['::ffff:192.168.0.2', true, IpHelper::IPV6],
             'ipv6Full' => ['fa01:0000:0000:0000:0000:0000:0000:0001', false, IpHelper::IPV6],
             'ipv6FullValidation' => ['fa01:0000:0000:0000:0000:0000:0000:0001', true, IpHelper::IPV6],
+            'ipv4TrailingNewlineValidation' => ["192.168.0.1\n", true, null, InvalidArgumentException::class],
+            'ipv6TrailingNewlineValidation' => ["fb01::1\n", true, null, InvalidArgumentException::class],
         ];
     }
 
@@ -195,6 +201,9 @@ final class IpHelperTest extends TestCase
             'ipv6-normalIpv4Mapped' => ['::ffff:192.0.2.128/109', 109],
             'ipv6-max' => ['::1/128', 128],
             'ipv6-overflow' => ['::1/129', null, InvalidArgumentException::class],
+            'ipv4-trailingNewline' => ["127.0.0.1\n", null, InvalidArgumentException::class],
+            'ipv4-cidr-trailingNewline' => ["127.0.0.1/24\n", null, InvalidArgumentException::class],
+            'ipv6-cidr-trailingNewline' => ["::1/72\n", null, InvalidArgumentException::class],
         ];
     }
 
@@ -247,9 +256,26 @@ final class IpHelperTest extends TestCase
     /**
      * @dataProvider ipv4RegexpDataProvider
      */
-    public function testIpv4Regexp(string $ip, int $result): void
+    public function testEcmaIpv4Regexp(string $ip, int $result): void
     {
-        $this->assertSame($result, preg_match(IpHelper::IPV4_REGEXP, $ip));
+        $this->assertSame($result, preg_match(IpHelper::ECMA_IPV4_REGEXP, $ip));
+    }
+
+    public function pcreIpv4RegexpDataProvider(): array
+    {
+        return array_merge($this->ipv4RegexpDataProvider(), [
+            'trailingNewline' => ["31.88.247.9\n", 0],
+            'trailingCrLf' => ["31.88.247.9\r\n", 0],
+            'leadingNewline' => ["\n31.88.247.9", 0],
+        ]);
+    }
+
+    /**
+     * @dataProvider pcreIpv4RegexpDataProvider
+     */
+    public function testPcreIpv4Regexp(string $ip, int $result): void
+    {
+        $this->assertSame($result, preg_match(IpHelper::PCRE_IPV4_REGEXP, $ip));
     }
 
     public function ipv6RegexpDataProvider(): array
@@ -273,8 +299,71 @@ final class IpHelperTest extends TestCase
     /**
      * @dataProvider ipv6RegexpDataProvider
      */
-    public function testIpv6Regexp(string $ip, int $result): void
+    public function testEcmaIpv6Regexp(string $ip, int $result): void
     {
-        $this->assertSame($result, preg_match(IpHelper::IPV6_REGEXP, $ip));
+        $this->assertSame($result, preg_match(IpHelper::ECMA_IPV6_REGEXP, $ip));
+    }
+
+    public function pcreIpv6RegexpDataProvider(): array
+    {
+        return array_merge($this->ipv6RegexpDataProvider(), [
+            'trailingNewline' => ["2001:db8:a::123\n", 0],
+            'trailingCrLf' => ["2001:db8:a::123\r\n", 0],
+            'leadingNewline' => ["\n2001:db8:a::123", 0],
+        ]);
+    }
+
+    /**
+     * @dataProvider pcreIpv6RegexpDataProvider
+     */
+    public function testPcreIpv6Regexp(string $ip, int $result): void
+    {
+        $this->assertSame($result, preg_match(IpHelper::PCRE_IPV6_REGEXP, $ip));
+    }
+
+    public function ipRegexpDataProvider(): array
+    {
+        $data = [];
+        foreach ($this->ipv4RegexpDataProvider() as $name => $row) {
+            $data["ipv4-$name"] = $row;
+        }
+        foreach ($this->ipv6RegexpDataProvider() as $name => $row) {
+            $data["ipv6-$name"] = $row;
+        }
+        return $data;
+    }
+
+    /**
+     * @dataProvider ipRegexpDataProvider
+     */
+    public function testEcmaIpRegexp(string $ip, int $result): void
+    {
+        $this->assertSame($result, preg_match(IpHelper::ECMA_IP_REGEXP, $ip));
+    }
+
+    public function pcreIpRegexpDataProvider(): array
+    {
+        return array_merge($this->ipRegexpDataProvider(), [
+            'ipv4-trailingNewline' => ["31.88.247.9\n", 0],
+            'ipv6-trailingNewline' => ["2001:db8:a::123\n", 0],
+        ]);
+    }
+
+    /**
+     * @dataProvider pcreIpRegexpDataProvider
+     */
+    public function testPcreIpRegexp(string $ip, int $result): void
+    {
+        $this->assertSame($result, preg_match(IpHelper::PCRE_IP_REGEXP, $ip));
+    }
+
+    /**
+     * The deprecated constants keep their values until they are removed.
+     */
+    public function testDeprecatedRegexpsKeepTheirValues(): void
+    {
+        $this->assertSame(IpHelper::ECMA_IPV4_REGEXP, IpHelper::IPV4_REGEXP);
+        $this->assertSame(IpHelper::ECMA_IPV6_REGEXP, IpHelper::IPV6_REGEXP);
+        $this->assertSame(IpHelper::ECMA_IP_REGEXP, IpHelper::IP_REGEXP);
     }
 }
